@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} - EduFlow LMS{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="card-title mb-0">{{ course.title }}</h1>
+                </div>
+                <div class="card-body">
+                    <div class="course-meta mb-4">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user text-primary me-2"></i>
+                                    <span><strong>Instructor:</strong> {{ course.instructor }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-clock text-primary me-2"></i>
+                                    <span><strong>Duration:</strong> {{ course.duration }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="course-description mb-4">
+                        <h3 class="fw-bold mb-3">Course Description</h3>
+                        <p class="text-muted">{{ course.description }}</p>
+                    </div>
+                    
+                    <div class="course-modules">
+                        <h3 class="fw-bold mb-3">Course Modules</h3>
+                        <div class="list-group">
+                            {% for module in course.modules %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-play-circle text-primary me-2"></i>
+                                    {{ module }}
+                                </div>
+                                <span class="badge bg-secondary">Module {{ loop.index }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow sticky-top">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h2 class="text-success mb-0">
+                            <i class="fas fa-dollar-sign"></i>{{ "%.2f"|format(course.price) }}
+                        </h2>
+                        <small class="text-muted">One-time payment</small>
+                    </div>
+                    
+                    <div class="course-features mb-4">
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Lifetime access to course materials
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                {{ course.modules|length }} comprehensive modules
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Video lessons and downloadable resources
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                Certificate of completion
+                            </li>
+                            <li class="mb-2">
+                                <i class="fas fa-check text-success me-2"></i>
+                                24/7 student support
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-grid">
+                        {% if session.user_id %}
+                            {% set user = data.get_user_by_id(session.user_id) %}
+                            {% if course.id in (user.enrolled_courses if user else []) %}
+                                <a href="{{ url_for('dashboard', course_id=course.id) }}" class="btn btn-success btn-lg">
+                                    <i class="fas fa-play me-2"></i>Go to Course
+                                </a>
+                            {% else %}
+                                <form method="POST" action="{{ url_for('process_payment') }}">
+                                    <input type="hidden" name="course_id" value="{{ course.id }}">
+                                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                                        <i class="fas fa-shopping-cart me-2"></i>Enroll Now
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% else %}
+                            <a href="{{ url_for('signup') }}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-user-plus me-2"></i>Sign Up to Enroll
+                            </a>
+                            <small class="text-muted text-center mt-2">
+                                Already have an account? <a href="{{ url_for('login') }}">Login</a>
+                            </small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

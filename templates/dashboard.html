@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }} - Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-header bg-primary text-white py-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h1 class="mb-1">Welcome, {{ user.name }}!</h1>
+                <p class="mb-0 opacity-75">{{ course.title }} - {{ course.instructor }}</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <div class="dashboard-credentials">
+                    <small class="d-block">Course Login ID: <strong>{{ enrollment.login_id }}</strong></small>
+                    <small class="d-block">Course Password: <strong>{{ enrollment.course_password }}</strong></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row">
+        <!-- Course Content -->
+        <div class="col-lg-8">
+            <!-- Video Lessons -->
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-play-circle me-2"></i>Video Lessons
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if course.video_urls %}
+                        <div class="row g-4">
+                            {% for video_url in course.video_urls %}
+                            <div class="col-md-6">
+                                <div class="video-container">
+                                    <div class="ratio ratio-16x9">
+                                        <iframe src="{{ video_url }}" 
+                                                title="Course Video {{ loop.index }}" 
+                                                frameborder="0" 
+                                                allowfullscreen>
+                                        </iframe>
+                                    </div>
+                                    <div class="video-info mt-2">
+                                        <h6 class="mb-1">Lesson {{ loop.index }}</h6>
+                                        <small class="text-muted">{{ course.modules[loop.index0] if loop.index0 < course.modules|length else 'Course Content' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-video display-4 text-muted mb-3"></i>
+                            <h5 class="text-muted">Video content coming soon</h5>
+                            <p class="text-muted">Check back later for video lessons</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Course Materials -->
+            <div class="card shadow">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-download me-2"></i>Downloadable Materials
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if course.materials %}
+                        <div class="list-group list-group-flush">
+                            {% for material in course.materials %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-file-pdf text-danger me-2"></i>
+                                    {{ material.name }}
+                                </div>
+                                <a href="{{ material.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <i class="fas fa-download me-1"></i>Download
+                                </a>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-file-alt display-4 text-muted mb-3"></i>
+                            <h5 class="text-muted">Materials coming soon</h5>
+                            <p class="text-muted">Downloadable resources will be available here</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Course Progress -->
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Course Progress
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="progress mb-3" style="height: 20px;">
+                        <div class="progress-bar" role="progressbar" style="width: 25%;">
+                            25%
+                        </div>
+                    </div>
+                    <div class="row text-center g-3">
+                        <div class="col-6">
+                            <div class="stat-item">
+                                <h5 class="text-primary mb-1">2</h5>
+                                <small class="text-muted">Lessons Completed</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-item">
+                                <h5 class="text-success mb-1">{{ course.modules|length }}</h5>
+                                <small class="text-muted">Total Modules</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Course Modules -->
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list me-2"></i>Course Modules
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for module in course.modules %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <i class="fas fa-{% if loop.index <= 2 %}check-circle text-success{% else %}circle text-muted{% endif %} me-2"></i>
+                                <span class="{% if loop.index <= 2 %}text-decoration-line-through{% endif %}">{{ module }}</span>
+                            </div>
+                            {% if loop.index <= 2 %}
+                                <span class="badge bg-success">Complete</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Pending</span>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Course Info -->
+            <div class="card shadow">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Course Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="course-details">
+                        <div class="detail-item mb-3">
+                            <strong>Instructor:</strong><br>
+                            <span class="text-muted">{{ course.instructor }}</span>
+                        </div>
+                        <div class="detail-item mb-3">
+                            <strong>Duration:</strong><br>
+                            <span class="text-muted">{{ course.duration }}</span>
+                        </div>
+                        <div class="detail-item mb-3">
+                            <strong>Enrolled:</strong><br>
+                            <span class="text-muted">{{ enrollment.enrolled_at.strftime('%B %d, %Y') }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <strong>Access:</strong><br>
+                            <span class="text-success">Lifetime Access</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-save progress (simulation)
+function updateProgress() {
+    // This would normally save to backend
+    console.log('Progress saved');
+}
+
+// Track video viewing
+document.querySelectorAll('iframe').forEach(function(iframe, index) {
+    iframe.addEventListener('load', function() {
+        console.log('Video ' + (index + 1) + ' loaded');
+        // Track video start/completion
+    });
+});
+</script>
+{% endblock %}

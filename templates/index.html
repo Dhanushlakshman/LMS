@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+
+{% block title %}EduFlow LMS - Learn, Grow, Succeed{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section bg-primary text-white py-5">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold mb-4">Transform Your Future with EduFlow LMS</h1>
+                <p class="lead mb-4">
+                    Unlock your potential with our comprehensive online learning platform. 
+                    Expert instructors, flexible schedules, and industry-recognized certificates.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{{ url_for('courses') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-book me-2"></i>View Courses
+                    </a>
+                    {% if not session.user_id %}
+                        <a href="{{ url_for('signup') }}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Get Started
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-image mt-4 mt-lg-0">
+                    <i class="fas fa-laptop-code display-1 text-light opacity-75"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Why Choose EduFlow LMS?</h2>
+            <p class="text-muted">Discover the advantages that set us apart</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card h-100 text-center p-4 border rounded-3">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-chalkboard-teacher display-4 text-primary"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Expert Instructors</h4>
+                    <p class="text-muted">
+                        Learn from industry professionals with years of real-world experience 
+                        and proven track records in their fields.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card h-100 text-center p-4 border rounded-3">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-clock display-4 text-success"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Flexible Learning</h4>
+                    <p class="text-muted">
+                        Study at your own pace with 24/7 access to course materials, 
+                        videos, and resources that fit your schedule.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="feature-card h-100 text-center p-4 border rounded-3">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-certificate display-4 text-warning"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Certificate on Completion</h4>
+                    <p class="text-muted">
+                        Earn industry-recognized certificates upon course completion 
+                        to enhance your professional profile and career prospects.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section bg-light py-5">
+    <div class="container">
+        <div class="row text-center g-4">
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-6 fw-bold text-primary mb-2">1000+</h3>
+                    <p class="text-muted mb-0">Students Enrolled</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-6 fw-bold text-success mb-2">50+</h3>
+                    <p class="text-muted mb-0">Expert Instructors</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-6 fw-bold text-warning mb-2">95%</h3>
+                    <p class="text-muted mb-0">Completion Rate</p>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-item">
+                    <h3 class="display-6 fw-bold text-info mb-2">24/7</h3>
+                    <p class="text-muted mb-0">Support Available</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Courses Preview -->
+<section class="courses-preview py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold mb-3">Popular Courses</h2>
+            <p class="text-muted">Start your learning journey with our most sought-after programs</p>
+        </div>
+        
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="course-preview-card h-100 border rounded-3 overflow-hidden">
+                    <div class="course-preview-header bg-primary text-white p-3">
+                        <h5 class="mb-0">Python Programming</h5>
+                    </div>
+                    <div class="course-preview-body p-3">
+                        <p class="text-muted mb-3">Learn Python from scratch with hands-on projects</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-secondary">8 weeks</span>
+                            <span class="fw-bold text-success">$299.99</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="course-preview-card h-100 border rounded-3 overflow-hidden">
+                    <div class="course-preview-header bg-success text-white p-3">
+                        <h5 class="mb-0">Web Development</h5>
+                    </div>
+                    <div class="course-preview-body p-3">
+                        <p class="text-muted mb-3">Master modern web development technologies</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-secondary">12 weeks</span>
+                            <span class="fw-bold text-success">$499.99</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="course-preview-card h-100 border rounded-3 overflow-hidden">
+                    <div class="course-preview-header bg-info text-white p-3">
+                        <h5 class="mb-0">Data Science</h5>
+                    </div>
+                    <div class="course-preview-body p-3">
+                        <p class="text-muted mb-3">Dive into data science with Python and ML</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-secondary">10 weeks</span>
+                            <span class="fw-bold text-success">$399.99</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('courses') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-arrow-right me-2"></i>View All Courses
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section bg-primary text-white py-5">
+    <div class="container text-center">
+        <h2 class="fw-bold mb-3">Ready to Start Your Learning Journey?</h2>
+        <p class="lead mb-4">Join thousands of students who have transformed their careers with EduFlow LMS</p>
+        {% if not session.user_id %}
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ url_for('signup') }}" class="btn btn-light btn-lg">
+                    <i class="fas fa-rocket me-2"></i>Get Started Today
+                </a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login
+                </a>
+            </div>
+        {% else %}
+            <a href="{{ url_for('courses') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-book me-2"></i>Browse Courses
+            </a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
