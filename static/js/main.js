@@ -1,161 +1,209 @@
-// Main JavaScript functionality
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize tooltips
-    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    const tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
-    });
-    
-    // Form validation
+document.addEventListener('DOMContentLoaded', function () {
+    initializeTooltips();
+    focusFirstField();
+    applyBootstrapValidation();
+    setupSignupForm(); // main handler
+    autoHideAlerts();
+    smoothAnchorScroll();
+    handleCourseEnrollment();
+    videoLoadLogger();
+    simulateProgressBar();
+    enableSearchFiltering();
+});
+
+// ✅ Enable Bootstrap tooltips
+function initializeTooltips() {
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+}
+
+// ✅ Auto-focus first input
+function focusFirstField() {
+    const form = document.getElementById('signupForm');
+    if (!form) return;
+    const firstInput = form.querySelector('input:not([type="hidden"]):not([disabled]):not([readonly])');
+    if (firstInput) firstInput.focus();
+}
+
+// ✅ Bootstrap validation handler
+function applyBootstrapValidation() {
     const forms = document.querySelectorAll('.needs-validation');
-    Array.prototype.slice.call(forms).forEach(function(form) {
-        form.addEventListener('submit', function(event) {
+    forms.forEach(form => {
+        form.addEventListener('submit', function (e) {
             if (!form.checkValidity()) {
-                event.preventDefault();
-                event.stopPropagation();
+                e.preventDefault();
+                e.stopPropagation();
+                console.log("🛑 Bootstrap validation failed.");
             }
             form.classList.add('was-validated');
         }, false);
     });
-    
-    // Smooth scrolling for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth'
-                });
-            }
-        });
+}
+
+// ✅ Signup form handling (merged all logic)
+function setupSignupForm() {
+    const form = document.getElementById('signupForm');
+    if (!form) return;
+
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirm_password');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const btnText = document.getElementById('btnText');
+    const debugMessage = document.getElementById('debugMessage');
+
+    let isSubmitting = false;
+
+    confirmPassword.addEventListener('input', () => {
+        if (password.value !== confirmPassword.value) {
+            confirmPassword.classList.add("is-invalid");
+            confirmPassword.setCustomValidity("Passwords do not match");
+        } else {
+            confirmPassword.classList.remove("is-invalid");
+            confirmPassword.setCustomValidity('');
+        }
     });
-    
-    // Auto-hide alerts after 5 seconds
-    const alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
-    alerts.forEach(alert => {
+
+    form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        debugMessage.classList.remove("d-none");
+        debugMessage.textContent = "🔵 Submit triggered...";
+
+        if (isSubmitting) return;
+
+        // Validate form
+        if (!form.checkValidity()) {
+            form.classList.add("was-validated");
+            debugMessage.textContent = "❌ Please correct the form.";
+            return;
+        }
+
+        if (password.value !== confirmPassword.value) {
+            confirmPassword.classList.add("is-invalid");
+            debugMessage.textContent = "❌ Passwords do not match.";
+            return;
+        }
+
+        // All checks passed
+        isSubmitting = true;
+        submitBtn.disabled = true;
+        btnSpinner.classList.remove('d-none');
+        btnText.textContent = "Creating...";
+
+        debugMessage.textContent = "✅ All good. Submitting to backend...";
+
+        // Submit the form
+        form.submit();
+
+        // Optional timeout warning
+        setTimeout(() => {
+            if (!document.hidden) {
+                showNotification("⏳ Signup taking longer than usual. Please wait...", "warning");
+            }
+        }, 10000);
+    });
+}
+
+// ✅ Hide alerts automatically
+function autoHideAlerts() {
+    document.querySelectorAll('.alert:not(.alert-permanent)').forEach(alert => {
         setTimeout(() => {
             const bsAlert = new bootstrap.Alert(alert);
             bsAlert.close();
         }, 5000);
     });
-    
-    // Loading states for forms
-    const submitButtons = document.querySelectorAll('button[type="submit"]');
-    submitButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const form = this.closest('form');
-            if (form && form.checkValidity()) {
-                this.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
-                this.disabled = true;
+}
+
+// ✅ Smooth scroll to anchor
+function smoothAnchorScroll() {
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                e.preventDefault();
+                target.scrollIntoView({ behavior: 'smooth' });
             }
         });
     });
-    
-    // Course enrollment confirmation
-    const enrollmentForms = document.querySelectorAll('form[action*="process_payment"]');
-    enrollmentForms.forEach(form => {
-        form.addEventListener('submit', function(e) {
-            const courseTitle = this.closest('.card').querySelector('.card-title, h5')?.textContent;
-            if (courseTitle && !confirm(`Are you sure you want to enroll in "${courseTitle}"?`)) {
+}
+
+// ✅ Confirm on course enrollment
+function handleCourseEnrollment() {
+    document.querySelectorAll('form[action*="process_payment"]').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            const title = this.closest('.card')?.querySelector('.card-title')?.textContent;
+            if (title && !confirm(`Are you sure you want to enroll in "${title}"?`)) {
                 e.preventDefault();
             }
         });
     });
-    
-    // Video player enhancements
-    const videoContainers = document.querySelectorAll('.video-container');
-    videoContainers.forEach(container => {
-        const iframe = container.querySelector('iframe');
-        if (iframe) {
-            iframe.addEventListener('load', function() {
-                // Track video loads
-                console.log('Video loaded:', this.title);
-            });
-        }
-    });
-    
-    // Progress tracking simulation
-    if (document.querySelector('.dashboard-header')) {
-        // Simulate progress updates
-        setTimeout(() => {
-            updateProgressBar();
-        }, 2000);
-    }
-    
-    // Search functionality (if implemented)
-    const searchInput = document.querySelector('input[type="search"]');
-    if (searchInput) {
-        searchInput.addEventListener('input', debounce(handleSearch, 300));
-    }
-});
+}
 
-// Utility functions
-function debounce(func, wait) {
+// ✅ Log video iframe loads
+function videoLoadLogger() {
+    document.querySelectorAll('.video-container iframe').forEach(iframe => {
+        iframe.addEventListener('load', function () {
+            console.log("🎥 Video loaded:", this.title);
+        });
+    });
+}
+
+// ✅ Simulate progress bar
+function simulateProgressBar() {
+    const bar = document.querySelector('.progress-bar');
+    if (!bar || !document.querySelector('.dashboard-header')) return;
+
+    setTimeout(function update() {
+        let current = parseInt(bar.style.width) || 25;
+        const next = Math.min(current + 10, 100);
+        bar.style.width = `${next}%`;
+        bar.textContent = `${next}%`;
+
+        if (next < 100) setTimeout(update, 5000);
+    }, 2000);
+}
+
+// ✅ Debounced search
+function enableSearchFiltering() {
+    const searchInput = document.querySelector('input[type="search"]');
+    if (!searchInput) return;
+    searchInput.addEventListener("input", debounce(handleSearch, 300));
+}
+
+function handleSearch(e) {
+    const query = e.target.value.toLowerCase();
+    document.querySelectorAll('.card').forEach(card => {
+        const title = card.querySelector('.card-title')?.textContent.toLowerCase() || '';
+        const desc = card.querySelector('.card-text')?.textContent.toLowerCase() || '';
+        card.style.display = (title.includes(query) || desc.includes(query)) ? 'block' : 'none';
+    });
+}
+
+function debounce(func, delay) {
     let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
+    return function (...args) {
         clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
+        timeout = setTimeout(() => func.apply(this, args), delay);
     };
 }
 
-function handleSearch(event) {
-    const query = event.target.value.toLowerCase();
-    const courseCards = document.querySelectorAll('.card');
-    
-    courseCards.forEach(card => {
-        const title = card.querySelector('.card-title')?.textContent.toLowerCase();
-        const description = card.querySelector('.card-text')?.textContent.toLowerCase();
-        
-        if (title?.includes(query) || description?.includes(query)) {
-            card.style.display = 'block';
-        } else {
-            card.style.display = 'none';
-        }
-    });
-}
-
-function updateProgressBar() {
-    const progressBar = document.querySelector('.progress-bar');
-    if (progressBar) {
-        const currentProgress = parseInt(progressBar.style.width) || 25;
-        const newProgress = Math.min(currentProgress + 10, 100);
-        
-        progressBar.style.width = newProgress + '%';
-        progressBar.textContent = newProgress + '%';
-        
-        if (newProgress < 100) {
-            setTimeout(updateProgressBar, 5000);
-        }
-    }
-}
-
-// Global utility functions
-window.showNotification = function(message, type = 'info') {
-    const alertDiv = document.createElement('div');
-    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
-    alertDiv.innerHTML = `
+// ✅ Toast-style alert
+window.showNotification = function (message, type = 'info') {
+    const alert = document.createElement("div");
+    alert.className = `alert alert-${type} alert-dismissible fade show mt-3`;
+    alert.innerHTML = `
         ${message}
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     `;
-    
-    const container = document.querySelector('.container');
-    if (container) {
-        container.insertBefore(alertDiv, container.firstChild);
-        
-        setTimeout(() => {
-            const bsAlert = new bootstrap.Alert(alertDiv);
-            bsAlert.close();
-        }, 3000);
-    }
+    const container = document.querySelector(".container") || document.body;
+    container.insertBefore(alert, container.firstChild);
+    setTimeout(() => {
+        const bsAlert = new bootstrap.Alert(alert);
+        bsAlert.close();
+    }, 4000);
 };
 
-window.confirmAction = function(message, callback) {
-    if (confirm(message)) {
-        callback();
-    }
+// ✅ Confirmation dialog
+window.confirmAction = function (msg, callback) {
+    if (confirm(msg)) callback();
 };

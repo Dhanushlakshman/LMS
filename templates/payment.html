@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 
-{% block title %}Payment - EduFlow LMS{% endblock %}
+{% block title %}Course Enrollment - DIGIDARA Academy{% endblock %}
 
 {% block content %}
 <div class="container py-5">
     <div class="row">
+        <!-- Left: Course List -->
         <div class="col-lg-8">
             <div class="card shadow">
                 <div class="card-header">
@@ -17,45 +18,43 @@
                         <i class="fas fa-info-circle me-2"></i>
                         <strong>Welcome {{ user.name }}!</strong> Select a course below to complete your enrollment.
                     </div>
-                    
-                    <h4 class="fw-bold mb-4">Available Courses</h4>
-                    
-                    <div class="row g-4">
-                        {% for course in courses %}
-                        {% if course.id not in user.enrolled_courses %}
-                        <div class="col-md-6">
-                            <div class="card h-100">
-                                <div class="card-body">
-                                    <h5 class="card-title">{{ course.title }}</h5>
-                                    <p class="card-text text-muted">{{ course.description[:100] }}...</p>
-                                    
-                                    <div class="course-info mb-3">
-                                        <small class="text-muted d-block">
-                                            <i class="fas fa-user me-1"></i>{{ course.instructor }}
-                                        </small>
-                                        <small class="text-muted d-block">
-                                            <i class="fas fa-clock me-1"></i>{{ course.duration }}
-                                        </small>
-                                    </div>
-                                    
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <span class="h5 text-success mb-0">
-                                            ${{ "%.2f"|format(course.price) }}
-                                        </span>
-                                        <form method="POST" action="{{ url_for('process_payment') }}" class="d-inline">
-                                            <input type="hidden" name="course_id" value="{{ course.id }}">
-                                            <button type="submit" class="btn btn-primary">
+
+                    {% if courses %}
+                        <h4 class="fw-bold mb-4">Available Courses</h4>
+                        <div class="row g-4">
+                            {% for course in courses %}
+                            {% if course.id not in user.enrolled_courses %}
+                            <div class="col-md-6">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">{{ course.title }}</h5>
+                                        <p class="card-text text-muted">{{ course.description[:100] }}...</p>
+                                        <div class="mb-2">
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-user me-1"></i>{{ course.instructor }}
+                                            </small>
+                                            <small class="text-muted d-block">
+                                                <i class="fas fa-clock me-1"></i>{{ course.duration }}
+                                            </small>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="h5 text-success mb-0">
+                                                ${{ "%.2f"|format(course.price) }}
+                                            </span>
+                                            <a href="{{ url_for('checkout', course_id=course.id) }}" class="btn btn-primary">
                                                 <i class="fas fa-shopping-cart me-1"></i>Enroll
-                                            </button>
-                                        </form>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+                            {% endif %}
+                            {% endfor %}
                         </div>
-                        {% endif %}
-                        {% endfor %}
-                    </div>
-                    
+                    {% else %}
+                        <p class="text-muted">No courses are currently available.</p>
+                    {% endif %}
+
                     {% if user.enrolled_courses %}
                     <div class="mt-5">
                         <h4 class="fw-bold mb-3">Your Enrolled Courses</h4>
@@ -86,7 +85,8 @@
                 </div>
             </div>
         </div>
-        
+
+        <!-- Right: Secure Payment Info -->
         <div class="col-lg-4">
             <div class="card shadow">
                 <div class="card-header">
@@ -95,46 +95,22 @@
                     </h5>
                 </div>
                 <div class="card-body">
-                    <div class="payment-info">
-                        <div class="alert alert-success">
-                            <i class="fas fa-check-circle me-2"></i>
-                            <strong>Payment Simulation</strong><br>
-                            This is a demo environment. No actual payment will be processed.
-                        </div>
-                        
-                        <div class="payment-features">
-                            <h6 class="fw-bold mb-3">What's Included:</h6>
-                            <ul class="list-unstyled">
-                                <li class="mb-2">
-                                    <i class="fas fa-check text-success me-2"></i>
-                                    Instant access to course materials
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check text-success me-2"></i>
-                                    Unique login credentials
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check text-success me-2"></i>
-                                    Certificate upon completion
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check text-success me-2"></i>
-                                    Lifetime access
-                                </li>
-                                <li class="mb-2">
-                                    <i class="fas fa-check text-success me-2"></i>
-                                    24/7 support
-                                </li>
-                            </ul>
-                        </div>
-                        
-                        <div class="payment-security mt-4">
-                            <small class="text-muted">
-                                <i class="fas fa-lock me-1"></i>
-                                Your payment information is secure with 256-bit SSL encryption
-                            </small>
-                        </div>
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Payment Simulation</strong><br>
+                        This is a demo environment. No actual payment will be processed.
                     </div>
+                    <h6 class="fw-bold mb-3">What's Included:</h6>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-check text-success me-2"></i> Instant access to course materials</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Unique login credentials</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Certificate upon completion</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Lifetime access</li>
+                        <li><i class="fas fa-check text-success me-2"></i> 24/7 support</li>
+                    </ul>
+                    <small class="text-muted d-block mt-4">
+                        <i class="fas fa-lock me-1"></i> Your payment is secured with 256-bit SSL encryption
+                    </small>
                 </div>
             </div>
         </div>

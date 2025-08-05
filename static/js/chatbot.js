@@ -103,35 +103,24 @@ class Chatbot {
     }
     
     getBotResponse(userMessage) {
-        // Simple local responses
-        const responses = {
-            'hello': 'Hello! How can I help you with your learning journey today?',
-            'hi': 'Hi there! What can I assist you with?',
-            'help': 'I can help you with course information, enrollment, and general questions about our LMS.',
-            'courses': 'We offer Python Programming, Web Development, and Data Science courses. Would you like to know more about any of these?',
-            'payment': 'You can enroll in courses through our payment page. We accept all major payment methods.',
-            'support': 'For technical support, you can contact us via WhatsApp or email at support@lms.com',
-            'price': 'Our courses range from $299 to $499. Check the course details for specific pricing.',
-            'certificate': 'Yes! You will receive a certificate upon successful completion of any course.',
-            'duration': 'Course durations vary from 8 to 12 weeks depending on the program.',
-            'instructor': 'All our instructors are industry experts with years of teaching experience.'
-        };
-        
-        const lowerMessage = userMessage.toLowerCase();
-        let response = "I'm sorry, I didn't understand that. Can you please rephrase your question? You can ask about courses, payments, support, or certificates.";
-        
-        // Find matching response
-        for (const [keyword, reply] of Object.entries(responses)) {
-            if (lowerMessage.includes(keyword)) {
-                response = reply;
-                break;
-            }
-        }
-        
-        this.addMessage(response, 'bot');
-    }
+    fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ message: userMessage })
+    })
+    .then(response => response.json())
+    .then(data => {
+        const botReply = data.reply || "Sorry, I couldn't understand that.";
+        this.addMessage(botReply, 'bot');
+    })
+    .catch(error => {
+        console.error('Chatbot API error:', error);
+        this.addMessage("Oops! Something went wrong. Please try again later.", 'bot');
+    });
 }
-
+}
 // Initialize chatbot when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
     new Chatbot();

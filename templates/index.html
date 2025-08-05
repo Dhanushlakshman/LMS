@@ -8,7 +8,7 @@
     <div class="container py-5">
         <div class="row align-items-center">
             <div class="col-lg-6">
-                <h1 class="display-4 fw-bold mb-4">Transform Your Future with EduFlow LMS</h1>
+                <h1 class="display-4 fw-bold mb-4">Transform Your Future with DIGIDARA ACADEMY</h1>
                 <p class="lead mb-4">
                     Unlock your potential with our comprehensive online learning platform. 
                     Expert instructors, flexible schedules, and industry-recognized certificates.
@@ -40,7 +40,7 @@
             <h2 class="fw-bold mb-3">Why Choose EduFlow LMS?</h2>
             <p class="text-muted">Discover the advantages that set us apart</p>
         </div>
-        
+
         <div class="row g-4">
             <div class="col-md-4">
                 <div class="feature-card h-100 text-center p-4 border rounded-3">
@@ -54,7 +54,7 @@
                     </p>
                 </div>
             </div>
-            
+
             <div class="col-md-4">
                 <div class="feature-card h-100 text-center p-4 border rounded-3">
                     <div class="feature-icon mb-3">
@@ -67,7 +67,7 @@
                     </p>
                 </div>
             </div>
-            
+
             <div class="col-md-4">
                 <div class="feature-card h-100 text-center p-4 border rounded-3">
                     <div class="feature-icon mb-3">
@@ -123,54 +123,63 @@
             <h2 class="fw-bold mb-3">Popular Courses</h2>
             <p class="text-muted">Start your learning journey with our most sought-after programs</p>
         </div>
-        
+
         <div class="row g-4">
+            <!-- Python Programming -->
             <div class="col-md-4">
-                <div class="course-preview-card h-100 border rounded-3 overflow-hidden">
-                    <div class="course-preview-header bg-primary text-white p-3">
-                        <h5 class="mb-0">Python Programming</h5>
-                    </div>
-                    <div class="course-preview-body p-3">
-                        <p class="text-muted mb-3">Learn Python from scratch with hands-on projects</p>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="badge bg-secondary">8 weeks</span>
-                            <span class="fw-bold text-success">$299.99</span>
+                <a href="{{ url_for('course_detail', course_id=1) }}" class="text-decoration-none text-dark">
+                    <div class="course-preview-card h-100 border rounded-3 overflow-hidden">
+                        <div class="course-preview-header bg-primary text-white p-3">
+                            <h5 class="mb-0">Python Programming</h5>
+                        </div>
+                        <div class="course-preview-body p-3">
+                            <p class="text-muted mb-3">Learn Python from scratch with hands-on projects</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-secondary">8 weeks</span>
+                                <span class="fw-bold text-success">$299.99</span>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
-            
+
+            <!-- Web Development -->
             <div class="col-md-4">
-                <div class="course-preview-card h-100 border rounded-3 overflow-hidden">
-                    <div class="course-preview-header bg-success text-white p-3">
-                        <h5 class="mb-0">Web Development</h5>
-                    </div>
-                    <div class="course-preview-body p-3">
-                        <p class="text-muted mb-3">Master modern web development technologies</p>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="badge bg-secondary">12 weeks</span>
-                            <span class="fw-bold text-success">$499.99</span>
+                <a href="{{ url_for('course_detail', course_id=2) }}" class="text-decoration-none text-dark">
+                    <div class="course-preview-card h-100 border rounded-3 overflow-hidden">
+                        <div class="course-preview-header bg-success text-white p-3">
+                            <h5 class="mb-0">Web Development</h5>
+                        </div>
+                        <div class="course-preview-body p-3">
+                            <p class="text-muted mb-3">Master modern web development technologies</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-secondary">12 weeks</span>
+                                <span class="fw-bold text-success">$499.99</span>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
-            
+
+            <!-- Data Science -->
             <div class="col-md-4">
-                <div class="course-preview-card h-100 border rounded-3 overflow-hidden">
-                    <div class="course-preview-header bg-info text-white p-3">
-                        <h5 class="mb-0">Data Science</h5>
-                    </div>
-                    <div class="course-preview-body p-3">
-                        <p class="text-muted mb-3">Dive into data science with Python and ML</p>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="badge bg-secondary">10 weeks</span>
-                            <span class="fw-bold text-success">$399.99</span>
+                <a href="{{ url_for('course_detail', course_id=3) }}" class="text-decoration-none text-dark">
+                    <div class="course-preview-card h-100 border rounded-3 overflow-hidden">
+                        <div class="course-preview-header bg-info text-white p-3">
+                            <h5 class="mb-0">Data Science</h5>
+                        </div>
+                        <div class="course-preview-body p-3">
+                            <p class="text-muted mb-3">Dive into data science with Python and ML</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-secondary">10 weeks</span>
+                                <span class="fw-bold text-success">$399.99</span>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </a>
             </div>
         </div>
-        
+
         <div class="text-center mt-4">
             <a href="{{ url_for('courses') }}" class="btn btn-primary btn-lg">
                 <i class="fas fa-arrow-right me-2"></i>View All Courses

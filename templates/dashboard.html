@@ -1,184 +1,280 @@
 {% extends "base.html" %}
 
-{% block title %}{{ course.title }} - Dashboard{% endblock %}
+{% block title %}Dashboard - EduFlow LMS{% endblock %}
+
+{% block head %}
+<!-- Chart.js for analytics -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Date.js for date calculations -->
+<script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+{% endblock %}
 
 {% block content %}
-<div class="dashboard-header bg-primary text-white py-4">
-    <div class="container">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <h1 class="mb-1">Welcome, {{ user.name }}!</h1>
-                <p class="mb-0 opacity-75">{{ course.title }} - {{ course.instructor }}</p>
-            </div>
-            <div class="col-md-4 text-md-end">
-                <div class="dashboard-credentials">
-                    <small class="d-block">Course Login ID: <strong>{{ enrollment.login_id }}</strong></small>
-                    <small class="d-block">Course Password: <strong>{{ enrollment.course_password }}</strong></small>
+<div class="container-fluid py-4">
+    <!-- Welcome Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h1 class="display-6 mb-2">Welcome back, {{ session.user_name }}! 👋</h1>
+                            <p class="mb-0">Track your learning progress and discover new courses</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <i class="fas fa-graduation-cap fa-3x opacity-75"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="container py-5">
-    <div class="row">
-        <!-- Course Content -->
-        <div class="col-lg-8">
-            <!-- Video Lessons -->
-            <div class="card shadow mb-4">
-                <div class="card-header">
-                    <h4 class="card-title mb-0">
-                        <i class="fas fa-play-circle me-2"></i>Video Lessons
-                    </h4>
-                </div>
+    <!-- Analytics Overview -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
                 <div class="card-body">
-                    {% if course.video_urls %}
-                        <div class="row g-4">
-                            {% for video_url in course.video_urls %}
-                            <div class="col-md-6">
-                                <div class="video-container">
-                                    <div class="ratio ratio-16x9">
-                                        <iframe src="{{ video_url }}" 
-                                                title="Course Video {{ loop.index }}" 
-                                                frameborder="0" 
-                                                allowfullscreen>
-                                        </iframe>
-                                    </div>
-                                    <div class="video-info mt-2">
-                                        <h6 class="mb-1">Lesson {{ loop.index }}</h6>
-                                        <small class="text-muted">{{ course.modules[loop.index0] if loop.index0 < course.modules|length else 'Course Content' }}</small>
-                                    </div>
-                                </div>
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Enrolled Courses
                             </div>
-                            {% endfor %}
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ user_stats.enrolled_courses }}</div>
                         </div>
-                    {% else %}
-                        <div class="text-center py-4">
-                            <i class="fas fa-video display-4 text-muted mb-3"></i>
-                            <h5 class="text-muted">Video content coming soon</h5>
-                            <p class="text-muted">Check back later for video lessons</p>
+                        <div class="col-auto">
+                            <i class="fas fa-book fa-2x text-gray-300"></i>
                         </div>
-                    {% endif %}
+                    </div>
                 </div>
             </div>
-            
-            <!-- Course Materials -->
-            <div class="card shadow">
-                <div class="card-header">
-                    <h4 class="card-title mb-0">
-                        <i class="fas fa-download me-2"></i>Downloadable Materials
-                    </h4>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Completed Courses
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ user_stats.completed_courses }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Total Watch Time (This Month)
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ user_stats.monthly_watch_time }}h</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Average Daily Study Time
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ user_stats.avg_daily_time }}h</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <!-- Daily Study Time Chart -->
+        <div class="col-xl-8 col-lg-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Daily Study Time (Last 30 Days)</h6>
+                    <div class="dropdown no-arrow">
+                        <a class="dropdown-toggle" href="#" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown">
+                            <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow animated--fade-in">
+                            <div class="dropdown-header">Chart Options:</div>
+                            <a class="dropdown-item" href="#" onclick="updateChart('daily')">Daily</a>
+                            <a class="dropdown-item" href="#" onclick="updateChart('weekly')">Weekly</a>
+                            <a class="dropdown-item" href="#" onclick="updateChart('monthly')">Monthly</a>
+                        </div>
+                    </div>
                 </div>
                 <div class="card-body">
-                    {% if course.materials %}
-                        <div class="list-group list-group-flush">
-                            {% for material in course.materials %}
-                            <div class="list-group-item d-flex justify-content-between align-items-center">
-                                <div>
-                                    <i class="fas fa-file-pdf text-danger me-2"></i>
-                                    {{ material.name }}
+                    <div class="chart-area">
+                        <canvas id="studyTimeChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Progress Chart -->
+        <div class="col-xl-4 col-lg-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Course Progress Overview</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-pie pt-4 pb-2">
+                        <canvas id="courseProgressChart"></canvas>
+                    </div>
+                    <div class="mt-4 text-center small">
+                        <span class="mr-2">
+                            <i class="fas fa-circle text-primary"></i> In Progress
+                        </span>
+                        <span class="mr-2">
+                            <i class="fas fa-circle text-success"></i> Completed
+                        </span>
+                        <span class="mr-2">
+                            <i class="fas fa-circle text-info"></i> Not Started
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Yearly Analytics -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Yearly Learning Analytics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="chart-area">
+                        <canvas id="yearlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enrolled Courses -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Your Enrolled Courses</h6>
+                </div>
+                <div class="card-body">
+                    {% if enrolled_courses %}
+                    <div class="row">
+                        {% for course in enrolled_courses %}
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card h-100">
+                                {% if course.image_url %}
+                                <img class="card-img-top" src="{{ course.image_url }}" alt="{{ course.title }}">
+                                {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                    <i class="fas fa-book fa-3x text-muted"></i>
                                 </div>
-                                <a href="{{ material.url }}" class="btn btn-sm btn-outline-primary" target="_blank">
-                                    <i class="fas fa-download me-1"></i>Download
-                                </a>
+                                {% endif %}
+                                <div class="card-body">
+                                    <h5 class="card-title">{{ course.title }}</h5>
+                                    <p class="card-text text-muted">{{ course.description[:100] }}...</p>
+                                    
+                                    <!-- Progress Bar -->
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between mb-1">
+                                            <small class="text-muted">Progress</small>
+                                            <small class="text-muted">{{ course.progress }}%</small>
+                                        </div>
+                                        <div class="progress" style="height: 8px;">
+                                            <div class="progress-bar" role="progressbar" style="width: {{ course.progress }}%" 
+                                                 aria-valuenow="{{ course.progress }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">
+                                            <i class="fas fa-clock me-1"></i>{{ course.duration }}
+                                        </small>
+                                        <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-primary btn-sm">
+                                            Continue Learning
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
-                            {% endfor %}
                         </div>
+                        {% endfor %}
+                    </div>
                     {% else %}
-                        <div class="text-center py-4">
-                            <i class="fas fa-file-alt display-4 text-muted mb-3"></i>
-                            <h5 class="text-muted">Materials coming soon</h5>
-                            <p class="text-muted">Downloadable resources will be available here</p>
-                        </div>
+                    <div class="text-center py-5">
+                        <i class="fas fa-book-open fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No courses enrolled yet</h5>
+                        <p class="text-muted">Start your learning journey by enrolling in a course!</p>
+                        <a href="{{ url_for('courses') }}" class="btn btn-primary">Browse Courses</a>
+                    </div>
                     {% endif %}
                 </div>
             </div>
         </div>
-        
-        <!-- Sidebar -->
-        <div class="col-lg-4">
-            <!-- Course Progress -->
-            <div class="card shadow mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="fas fa-chart-line me-2"></i>Course Progress
-                    </h5>
+    </div>
+
+    <!-- Recommended Courses -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Recommended for You</h6>
                 </div>
                 <div class="card-body">
-                    <div class="progress mb-3" style="height: 20px;">
-                        <div class="progress-bar" role="progressbar" style="width: 25%;">
-                            25%
-                        </div>
-                    </div>
-                    <div class="row text-center g-3">
-                        <div class="col-6">
-                            <div class="stat-item">
-                                <h5 class="text-primary mb-1">2</h5>
-                                <small class="text-muted">Lessons Completed</small>
+                    {% if recommended_courses %}
+                    <div class="row">
+                        {% for course in recommended_courses %}
+                        <div class="col-lg-3 col-md-6 mb-4">
+                            <div class="card h-100">
+                                {% if course.image_url %}
+                                <img class="card-img-top" src="{{ course.image_url }}" alt="{{ course.title }}">
+                                {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                    <i class="fas fa-book fa-2x text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ course.title }}</h6>
+                                    <p class="card-text text-muted small">{{ course.description[:80] }}...</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-success fw-bold">${{ "%.2f"|format(course.price) }}</span>
+                                        <a href="{{ url_for('course_detail', course_id=course.id) }}" class="btn btn-outline-primary btn-sm">
+                                            View Course
+                                        </a>
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                        <div class="col-6">
-                            <div class="stat-item">
-                                <h5 class="text-success mb-1">{{ course.modules|length }}</h5>
-                                <small class="text-muted">Total Modules</small>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Course Modules -->
-            <div class="card shadow mb-4">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="fas fa-list me-2"></i>Course Modules
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <div class="list-group list-group-flush">
-                        {% for module in course.modules %}
-                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            <div>
-                                <i class="fas fa-{% if loop.index <= 2 %}check-circle text-success{% else %}circle text-muted{% endif %} me-2"></i>
-                                <span class="{% if loop.index <= 2 %}text-decoration-line-through{% endif %}">{{ module }}</span>
-                            </div>
-                            {% if loop.index <= 2 %}
-                                <span class="badge bg-success">Complete</span>
-                            {% else %}
-                                <span class="badge bg-secondary">Pending</span>
-                            {% endif %}
                         </div>
                         {% endfor %}
                     </div>
-                </div>
-            </div>
-            
-            <!-- Course Info -->
-            <div class="card shadow">
-                <div class="card-header">
-                    <h5 class="card-title mb-0">
-                        <i class="fas fa-info-circle me-2"></i>Course Information
-                    </h5>
-                </div>
-                <div class="card-body">
-                    <div class="course-details">
-                        <div class="detail-item mb-3">
-                            <strong>Instructor:</strong><br>
-                            <span class="text-muted">{{ course.instructor }}</span>
-                        </div>
-                        <div class="detail-item mb-3">
-                            <strong>Duration:</strong><br>
-                            <span class="text-muted">{{ course.duration }}</span>
-                        </div>
-                        <div class="detail-item mb-3">
-                            <strong>Enrolled:</strong><br>
-                            <span class="text-muted">{{ enrollment.enrolled_at.strftime('%B %d, %Y') }}</span>
-                        </div>
-                        <div class="detail-item">
-                            <strong>Access:</strong><br>
-                            <span class="text-success">Lifetime Access</span>
-                        </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted">No recommendations available at the moment.</p>
                     </div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -188,18 +284,120 @@
 
 {% block scripts %}
 <script>
-// Auto-save progress (simulation)
-function updateProgress() {
-    // This would normally save to backend
-    console.log('Progress saved');
+// Initialize charts when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    initializeCharts();
+});
+
+function initializeCharts() {
+    // Daily Study Time Chart
+    const studyTimeCtx = document.getElementById('studyTimeChart').getContext('2d');
+    const studyTimeChart = new Chart(studyTimeCtx, {
+        type: 'line',
+        data: {
+            labels: {{ daily_labels | tojson }},
+            datasets: [{
+                label: 'Study Time (Hours)',
+                data: {{ daily_data | tojson }},
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Hours'
+                    }
+                }
+            }
+        }
+    });
+
+    // Course Progress Chart
+    const progressCtx = document.getElementById('courseProgressChart').getContext('2d');
+    const progressChart = new Chart(progressCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['In Progress', 'Completed', 'Not Started'],
+            datasets: [{
+                data: [{{ progress_data.in_progress }}, {{ progress_data.completed }}, {{ progress_data.not_started }}],
+                backgroundColor: ['#4e73df', '#1cc88a', '#36b9cc'],
+                hoverBackgroundColor: ['#2e59d9', '#17a673', '#2c9faf'],
+                hoverBorderColor: "rgba(234, 236, 244, 1)",
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+
+    // Yearly Analytics Chart
+    const yearlyCtx = document.getElementById('yearlyChart').getContext('2d');
+    const yearlyChart = new Chart(yearlyCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ yearly_labels | tojson }},
+            datasets: [{
+                label: 'Courses Completed',
+                data: {{ yearly_completed | tojson }},
+                backgroundColor: 'rgba(28, 200, 138, 0.8)',
+                borderColor: 'rgb(28, 200, 138)',
+                borderWidth: 1
+            }, {
+                label: 'Hours Studied',
+                data: {{ yearly_hours | tojson }},
+                backgroundColor: 'rgba(75, 192, 192, 0.8)',
+                borderColor: 'rgb(75, 192, 192)',
+                borderWidth: 1,
+                yAxisID: 'y1'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    type: 'linear',
+                    display: true,
+                    position: 'left',
+                    title: {
+                        display: true,
+                        text: 'Courses Completed'
+                    }
+                },
+                y1: {
+                    type: 'linear',
+                    display: true,
+                    position: 'right',
+                    title: {
+                        display: true,
+                        text: 'Hours Studied'
+                    },
+                    grid: {
+                        drawOnChartArea: false,
+                    },
+                }
+            }
+        }
+    });
 }
 
-// Track video viewing
-document.querySelectorAll('iframe').forEach(function(iframe, index) {
-    iframe.addEventListener('load', function() {
-        console.log('Video ' + (index + 1) + ' loaded');
-        // Track video start/completion
-    });
-});
+function updateChart(period) {
+    // Function to update chart data based on selected period
+    console.log('Updating chart for period:', period);
+    // You can implement AJAX calls here to fetch new data
+}
 </script>
 {% endblock %}

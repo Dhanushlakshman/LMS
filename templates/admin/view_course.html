@@ -1,0 +1,150 @@
+{% extends "admin/base.html" %}
+
+{% block title %}View Course - Admin{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">{{ course.title }}</h1>
+        <div>
+            <a href="{{ url_for('admin_edit_course', course_id=course.id) }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-edit fa-sm text-white-50 me-2"></i>Edit Course
+            </a>
+            <a href="{{ url_for('admin_courses') }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left fa-sm text-white-50 me-2"></i>Back to Courses
+            </a>
+        </div>
+    </div>
+
+    <!-- Course Information -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Course Details</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Title:</strong> {{ course.title }}</p>
+                            <p><strong>Instructor:</strong> {{ course.instructor }}</p>
+                            <p><strong>Duration:</strong> {{ course.duration }}</p>
+                            <p><strong>Price:</strong> ${{ "%.2f"|format(course.price) }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Category:</strong> {{ course.category|title }}</p>
+                            <p><strong>Level:</strong> {{ course.level|title }}</p>
+                            <p><strong>Status:</strong> 
+                                {% if course.status == 'active' %}
+                                    <span class="badge bg-success">Active</span>
+                                {% elif course.status == 'draft' %}
+                                    <span class="badge bg-warning">Draft</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Archived</span>
+                                {% endif %}
+                            </p>
+                            <p><strong>Created:</strong> {{ course.created_at.strftime('%Y-%m-%d') if course.created_at else 'N/A' }}</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6><strong>Description:</strong></h6>
+                    <p>{{ course.description }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Course Statistics</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-right">
+                                <h4 class="text-primary">{{ stats.total_enrollments or 0 }}</h4>
+                                <p class="text-muted">Enrollments</p>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">{{ "%.1f"|format(stats.avg_progress or 0) }}%</h4>
+                            <p class="text-muted">Avg Progress</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <a href="{{ url_for('admin_video_upload') }}" class="btn btn-success btn-block mb-2">
+                        <i class="fas fa-upload fa-sm text-white-50 me-2"></i>Add Video
+                    </a>
+                    <a href="{{ url_for('admin_enrollments') }}" class="btn btn-info btn-block">
+                        <i class="fas fa-users fa-sm text-white-50 me-2"></i>View Enrollments
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Modules -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Course Modules ({{ modules|length }})</h6>
+                    <a href="{{ url_for('admin_video_upload') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus fa-sm text-white-50 me-2"></i>Add Module
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if modules %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered" width="100%" cellspacing="0">
+                                <thead>
+                                    <tr>
+                                        <th>Order</th>
+                                        <th>Title</th>
+                                        <th>Description</th>
+                                        <th>Duration</th>
+                                        <th>Video URL</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for module in modules %}
+                                    <tr>
+                                        <td>{{ module.order_index }}</td>
+                                        <td>{{ module.title }}</td>
+                                        <td>{{ module.description[:100] }}{% if module.description|length > 100 %}...{% endif %}</td>
+                                        <td>{{ module.duration }}</td>
+                                        <td>
+                                            {% if module.video_url %}
+                                                <a href="{{ module.video_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                                    <i class="fas fa-play"></i> Watch
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">No video</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-video fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No modules yet</h5>
+                            <p class="text-muted">Add your first video module to get started.</p>
+                            <a href="{{ url_for('admin_video_upload') }}" class="btn btn-primary">
+                                <i class="fas fa-plus fa-sm text-white-50 me-2"></i>Add First Module
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 
