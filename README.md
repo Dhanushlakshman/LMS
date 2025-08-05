@@ -1,6 +1,6 @@
-# EduFlow LMS
+# LMS
 
-EduFlow LMS is a full-stack Learning Management System built with Python Flask, MySQL, Bootstrap, and JavaScript. It provides online course enrollment, payment processing, video content delivery, and user management for students and administrators.
+LMS is a full-stack Learning Management System built with Python Flask, MySQL, Bootstrap, and JavaScript. It provides online course enrollment, payment processing, video content delivery, and user management for students and administrators.
 
 ## Features
 
