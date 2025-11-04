@@ -554,6 +554,7 @@ def logout():
     return redirect(url_for('index'))
 
 # Courses route
+@app.route('/courses/')
 @app.route('/courses')
 def courses():
     try:
