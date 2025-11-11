@@ -1,25 +1,21 @@
 import os
 import logging
-from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, make_response
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from werkzeug.security import check_password_hash, generate_password_hash
 import mysql.connector as mysql_connector
-from flask_cors import CORS
 from config import Config
-from datetime import datetime, timedelta, date, timezone
+from datetime import datetime, timedelta, timezone
 import secrets
-import json
 import requests
-from collections import defaultdict
-from datetime import datetime, timedelta
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
-# Email Configuration
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USERNAME = 'premkumar18082002@gmail.com'
-EMAIL_PASSWORD = 'gyqp zdee gkxq cjoa'
+# Email Configuration (use environment variables in production)
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
+EMAIL_USERNAME = os.environ.get('EMAIL_USERNAME', 'premkumar18082002@gmail.com')
+EMAIL_PASSWORD = os.environ.get('EMAIL_PASSWORD', 'gyqp zdee gkxq cjoa')
 
 # Configure logging
 logging.basicConfig(level=logging.DEBUG)
@@ -29,6 +25,11 @@ app = Flask(__name__)
 
 # Load configuration
 app.config.from_object(Config)
+
+# Make config available to templates
+@app.context_processor
+def inject_config():
+    return dict(config=app.config)
 
 # Initialize MySQL connection
 def get_mysql_connection():
@@ -40,9 +41,14 @@ def get_mysql_connection():
             password=app.config['MYSQL_PASSWORD'],
             database=app.config['MYSQL_DB'],
             charset='utf8mb4',
-            autocommit=True
+            connection_timeout=10,  # Add connection timeout
+            autocommit=True,
+            sql_mode='STRICT_TRANS_TABLES,NO_ZERO_DATE,NO_ZERO_IN_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'  # Add SQL mode
         )
         return connection
+    except mysql_connector.Error as e:
+        print(f"❌ MySQL Error: {e}")
+        return None
     except Exception as e:
         print(f"❌ Failed to connect to MySQL: {e}")
         return None
@@ -74,6 +80,18 @@ class MySQLWrapper:
 
 # Initialize MySQL wrapper
 mysql = MySQLWrapper(app)
+
+# Optional legacy connection function for compatibility
+def get_db_connection():
+    """Ensure a working MySQL connection (fallback for older routes)."""
+    global mysql
+    try:
+        conn = mysql.get_connection()
+        if conn is None or not conn.is_connected():
+            conn = get_mysql_connection()
+        return conn
+    except Exception:
+        return get_mysql_connection()
 
 def send_otp_email(to_email, otp_code, user_name):
     """Send OTP email to user."""
@@ -154,23 +172,31 @@ def internal_error(error):
 def index():
     return render_template('index.html')
 
-# Database test route
+# Test database connection
 @app.route('/test-db')
-def test_database():
+def test_db():
     try:
         connection = mysql.get_connection()
         if connection is None:
-            return jsonify({'status': 'error', 'message': 'MySQL connection is None'})
+            return jsonify({'status': 'error', 'message': 'Database connection failed'})
         
         cur = connection.cursor()
-        cur.execute("SELECT COUNT(*) as count FROM users")
+        cur.execute("SELECT COUNT(*) FROM users")
         result = cur.fetchone()
         cur.close()
+        
+        user_count = 0
+        if result:
+            # Safely convert the result to an integer
+            try:
+                user_count = int(str(result[0]))
+            except (ValueError, TypeError, IndexError):
+                user_count = 0
         
         return jsonify({
             'status': 'success', 
             'message': 'Database connection working',
-            'user_count': result[0] if result else 0
+            'user_count': user_count
         })
     except Exception as e:
         return jsonify({'status': 'error', 'message': f'Database error: {str(e)}'})
@@ -236,12 +262,27 @@ def login():
             cur.close()
 
             # Check if account is locked
-            if user and user.get('account_locked_until') and user['account_locked_until'] > datetime.now():
-                remaining_time = user['account_locked_until'] - datetime.now()
-                hours = int(remaining_time.total_seconds() // 3600)
-                minutes = int((remaining_time.total_seconds() % 3600) // 60)
-                flash(f"❌ Account is temporarily locked. Please try again in {hours}h {minutes}m", "danger")
-                return render_template("login.html")
+            if user and 'account_locked_until' in user and user['account_locked_until']:
+                # Convert to datetime if it's not already
+                locked_until = user['account_locked_until']
+                try:
+                    if isinstance(locked_until, str):
+                        locked_until = datetime.fromisoformat(locked_until.replace('Z', '+00:00'))
+                    elif isinstance(locked_until, (int, float)):
+                        locked_until = datetime.fromtimestamp(locked_until)
+                    
+                    # Ensure we have a datetime object before comparison
+                    if isinstance(locked_until, datetime):
+                        current_time = datetime.now(locked_until.tzinfo or timezone.utc)
+                        if locked_until > current_time:
+                            remaining_time = locked_until - current_time
+                            hours = int(remaining_time.total_seconds() // 3600)
+                            minutes = int((remaining_time.total_seconds() % 3600) // 60)
+                            flash(f"❌ Account is temporarily locked. Please try again in {hours}h {minutes}m", "danger")
+                            return render_template("login.html")
+                except (ValueError, TypeError) as e:
+                    # If conversion fails, just continue with login process
+                    pass
             
             if user and check_password_hash(user['password_hash'], password):
                 # Reset failed login attempts on successful login
@@ -249,7 +290,7 @@ def login():
                 cur.execute("UPDATE users SET failed_login_attempts=0, account_locked_until=NULL WHERE id=%s", (user['id'],))
                 connection.commit()
                 cur.close()
-                
+
                 session['user_id'] = user['id']
                 session['user_name'] = user['name']
                 session['user_email'] = user['email']
@@ -271,7 +312,7 @@ def login():
                 # Increment failed login attempts
                 if user:
                     cur = connection.cursor()
-                    failed_attempts = user.get('failed_login_attempts', 0) + 1
+                    failed_attempts = (user.get('failed_login_attempts') or 0) + 1
                     
                     if failed_attempts >= 3:
                         # Lock account for 24 hours
@@ -808,165 +849,165 @@ def dashboard():
             return redirect(url_for('login'))
         
         cur = connection.cursor(dictionary=True)
-        cur.execute("SELECT * FROM users WHERE id = %s", (user_id,))
-        user = cur.fetchone()
-        
-        if not user:
-            session.clear()
-            return redirect(url_for('login'))
+        try:
+            cur.execute("SELECT * FROM users WHERE id = %s", (user_id,))
+            user = cur.fetchone()
+            
+            if not user:
+                session.clear()
+                return redirect(url_for('login'))
 
-        # Get user's enrolled courses with progress
-        cur.execute("""
-            SELECT c.*, uc.progress, uc.enrolled_at
-            FROM user_course uc
-            JOIN courses c ON uc.course_id = c.id
-            WHERE uc.user_id = %s
-            ORDER BY uc.enrolled_at DESC
-        """, (user_id,))
-        enrolled_courses = cur.fetchall()
-        
-        # Get recommended courses (courses not enrolled)
-        cur.execute("""
-            SELECT * FROM courses 
-            WHERE COALESCE(status, 'active') = 'active'
-            AND id NOT IN (
-                SELECT course_id FROM user_course WHERE user_id = %s
+            # Get user's enrolled courses with progress
+            cur.execute("""
+                SELECT c.*, uc.progress, uc.enrolled_at
+                FROM user_course uc
+                JOIN courses c ON uc.course_id = c.id
+                WHERE uc.user_id = %s
+                ORDER BY uc.enrolled_at DESC
+            """, (user_id,))
+            enrolled_courses = cur.fetchall()
+            
+            # Get recommended courses (courses not enrolled)
+            cur.execute("""
+                SELECT * FROM courses 
+                WHERE COALESCE(status, 'active') = 'active'
+                AND id NOT IN (
+                    SELECT course_id FROM user_course WHERE user_id = %s
+                )
+                ORDER BY created_at DESC LIMIT 4
+            """, (user_id,))
+            recommended_courses = cur.fetchall()
+            
+            # Get user analytics
+            cur.execute("""
+                SELECT 
+                    COUNT(DISTINCT uc.course_id) as enrolled_courses,
+                    COUNT(DISTINCT CASE WHEN uc.progress >= 100 THEN uc.course_id END) as completed_courses,
+                    AVG(uc.progress) as avg_progress,
+                    SUM(uwt.watch_duration) as total_watch_time_seconds
+                FROM users u
+                LEFT JOIN user_course uc ON u.id = uc.user_id
+                LEFT JOIN user_watch_time uwt ON u.id = uwt.user_id
+                WHERE u.id = %s
+            """, (user_id,))
+            analytics = cur.fetchone()
+            
+            # Calculate stats
+            user_stats = {
+                'enrolled_courses': analytics['enrolled_courses'] or 0,
+                'completed_courses': analytics['completed_courses'] or 0,
+                'avg_progress': round(analytics['avg_progress'] or 0, 1),
+                'total_watch_time_seconds': analytics['total_watch_time_seconds'] or 0
+            }
+            
+            # Calculate progress data
+            total_courses = len(enrolled_courses) + len(recommended_courses)
+            in_progress_courses = user_stats['enrolled_courses'] - user_stats['completed_courses']
+            
+            progress_data = {
+                'in_progress': in_progress_courses,
+                'completed': user_stats['completed_courses'],
+                'not_started': total_courses - user_stats['enrolled_courses']
+            }
+            
+            # Format watch time for display
+            total_watch_time_seconds = user_stats['total_watch_time_seconds']
+            monthly_watch_time = total_watch_time_seconds / 3600  # Convert to hours
+            avg_daily_time = monthly_watch_time / 30 if monthly_watch_time > 0 else 0
+            
+            # Update user_stats with formatted data
+            user_stats.update({
+                'monthly_watch_time': round(monthly_watch_time, 1),
+                'avg_daily_time': round(avg_daily_time, 1)
+            })
+
+            # Generate chart data for dashboard
+            # Daily study time data (last 7 days)
+            # --- Real Daily Study Time (last 7 days) ---
+            cur.execute("""
+                SELECT watch_date, SUM(watch_duration)/3600 as hours
+                FROM user_watch_time
+                WHERE user_id = %s AND watch_date >= CURDATE() - INTERVAL 6 DAY
+                GROUP BY watch_date
+                ORDER BY watch_date
+            """, (user_id,))
+            daily_rows = cur.fetchall()
+            daily_map = {}
+            for row in daily_rows:
+                watch_date = row.get('watch_date')
+                hours = row.get('hours') or 0
+                if watch_date:
+                    try:
+                        label = watch_date.strftime('%m/%d')
+                    except Exception:
+                        label = str(watch_date)
+                    daily_map[label] = float(hours)
+            
+            # Generate labels and data for the last 7 days
+            daily_labels = []
+            daily_data = []
+            for i in range(7):
+                date = (datetime.now() - timedelta(days=6-i)).strftime('%m/%d')
+                daily_labels.append(date)
+                daily_data.append(round(daily_map.get(date, 0), 2))
+
+            # --- Real Yearly Analytics (last 12 months) ---
+            cur.execute("""
+                SELECT DATE_FORMAT(watch_date, '%%b %%Y') as month, 
+                       SUM(watch_duration)/3600 as hours
+                FROM user_watch_time
+                WHERE user_id = %s AND watch_date >= CURDATE() - INTERVAL 12 MONTH
+                GROUP BY YEAR(watch_date), MONTH(watch_date)
+                ORDER BY YEAR(watch_date), MONTH(watch_date)
+            """, (user_id,))
+            yearly_rows = cur.fetchall()
+            yearly_map = {}
+            for row in yearly_rows:
+                month = row.get('month')
+                hours = row.get('hours') or 0
+                if month:
+                    yearly_map[month] = float(hours)
+            yearly_labels = []
+            yearly_hours = []
+            for i in range(12):
+                month = (datetime.now() - timedelta(days=365-i*30)).strftime('%b %Y')
+                yearly_labels.append(month)
+                yearly_hours.append(round(yearly_map.get(month, 0), 2))
+
+            # For yearly completed courses
+            cur.execute("""
+                SELECT DATE_FORMAT(completed_at, '%%b %%Y') as month, COUNT(*) as completed
+                FROM user_course
+                WHERE user_id = %s AND completed_at IS NOT NULL
+                  AND completed_at >= CURDATE() - INTERVAL 12 MONTH
+                GROUP BY YEAR(completed_at), MONTH(completed_at)
+                ORDER BY YEAR(completed_at), MONTH(completed_at)
+            """, (user_id,))
+            completed_rows = cur.fetchall()
+            completed_map = {}
+            for row in completed_rows:
+                month = row.get('month')
+                completed = row.get('completed') or 0
+                if month:
+                    completed_map[month] = int(completed)
+            yearly_completed = [completed_map.get(month, 0) for month in yearly_labels]
+            
+            return render_template(
+                'dashboard.html',
+                user=user,
+                enrolled_courses=enrolled_courses,
+                recommended_courses=recommended_courses,
+                user_stats=user_stats,
+                progress_data=progress_data,
+                daily_labels=daily_labels,
+                daily_data=daily_data,
+                yearly_labels=yearly_labels,
+                yearly_completed=yearly_completed,
+                yearly_hours=yearly_hours
             )
-            ORDER BY created_at DESC LIMIT 4
-        """, (user_id,))
-        recommended_courses = cur.fetchall()
-        
-        # Get user analytics
-        cur.execute("""
-            SELECT 
-                COUNT(DISTINCT uc.course_id) as enrolled_courses,
-                COUNT(DISTINCT CASE WHEN uc.progress >= 100 THEN uc.course_id END) as completed_courses,
-                AVG(uc.progress) as avg_progress,
-                SUM(uwt.watch_duration) as total_watch_time_seconds
-            FROM users u
-            LEFT JOIN user_course uc ON u.id = uc.user_id
-            LEFT JOIN user_watch_time uwt ON u.id = uwt.user_id
-            WHERE u.id = %s
-        """, (user_id,))
-        analytics = cur.fetchone()
-        
-        # Calculate stats
-        user_stats = {
-            'enrolled_courses': analytics['enrolled_courses'] or 0,
-            'completed_courses': analytics['completed_courses'] or 0,
-            'avg_progress': round(analytics['avg_progress'] or 0, 1),
-            'total_watch_time_seconds': analytics['total_watch_time_seconds'] or 0
-        }
-        
-        # Calculate progress data
-        total_courses = len(enrolled_courses) + len(recommended_courses)
-        in_progress_courses = user_stats['enrolled_courses'] - user_stats['completed_courses']
-        
-        progress_data = {
-            'in_progress': in_progress_courses,
-            'completed': user_stats['completed_courses'],
-            'not_started': total_courses - user_stats['enrolled_courses']
-        }
-        
-        # Format watch time for display
-        total_watch_time_seconds = user_stats['total_watch_time_seconds']
-        monthly_watch_time = total_watch_time_seconds / 3600  # Convert to hours
-        avg_daily_time = monthly_watch_time / 30 if monthly_watch_time > 0 else 0
-        
-        # Update user_stats with formatted data
-        user_stats.update({
-            'monthly_watch_time': round(monthly_watch_time, 1),
-            'avg_daily_time': round(avg_daily_time, 1)
-        })
-
-        # Generate chart data for dashboard
-        # Daily study time data (last 7 days)
-        from collections import defaultdict
-        from datetime import datetime, timedelta
-
-        # --- Real Daily Study Time (last 7 days) ---
-        cur.execute("""
-            SELECT watch_date, SUM(watch_duration)/3600 as hours
-            FROM user_watch_time
-            WHERE user_id = %s AND watch_date >= CURDATE() - INTERVAL 6 DAY
-            GROUP BY watch_date
-            ORDER BY watch_date
-        """, (user_id,))
-        daily_rows = cur.fetchall()
-        daily_map = {}
-        for row in daily_rows:
-            watch_date = row.get('watch_date')
-            hours = row.get('hours') or 0
-            if watch_date:
-                try:
-                    label = watch_date.strftime('%m/%d')
-                except Exception:
-                    label = str(watch_date)
-                daily_map[label] = float(hours)
-        daily_labels = []
-        daily_data = []
-        for i in range(7):
-            date = (datetime.now() - timedelta(days=6-i)).strftime('%m/%d')
-            daily_labels.append(date)
-            daily_data.append(round(daily_map.get(date, 0), 2))
-
-        # --- Real Yearly Analytics (last 12 months) ---
-        cur.execute("""
-            SELECT DATE_FORMAT(watch_date, '%%b %%Y') as month, 
-                   SUM(watch_duration)/3600 as hours
-            FROM user_watch_time
-            WHERE user_id = %s AND watch_date >= CURDATE() - INTERVAL 12 MONTH
-            GROUP BY YEAR(watch_date), MONTH(watch_date)
-            ORDER BY YEAR(watch_date), MONTH(watch_date)
-        """, (user_id,))
-        yearly_rows = cur.fetchall()
-        yearly_map = {}
-        for row in yearly_rows:
-            month = row.get('month')
-            hours = row.get('hours') or 0
-            if month:
-                yearly_map[month] = float(hours)
-        yearly_labels = []
-        yearly_hours = []
-        for i in range(12):
-            month = (datetime.now() - timedelta(days=365-i*30)).strftime('%b %Y')
-            yearly_labels.append(month)
-            yearly_hours.append(round(yearly_map.get(month, 0), 2))
-
-        # For yearly completed courses
-        cur.execute("""
-            SELECT DATE_FORMAT(completed_at, '%%b %%Y') as month, COUNT(*) as completed
-            FROM user_course
-            WHERE user_id = %s AND completed_at IS NOT NULL
-              AND completed_at >= CURDATE() - INTERVAL 12 MONTH
-            GROUP BY YEAR(completed_at), MONTH(completed_at)
-            ORDER BY YEAR(completed_at), MONTH(completed_at)
-        """, (user_id,))
-        completed_rows = cur.fetchall()
-        completed_map = {}
-        for row in completed_rows:
-            month = row.get('month')
-            completed = row.get('completed') or 0
-            if month:
-                completed_map[month] = int(completed)
-        yearly_completed = [completed_map.get(month, 0) for month in yearly_labels]
-        
-        # Close cursor after all queries are done
-        cur.close()
-
-        return render_template(
-            'dashboard.html',
-            user=user,
-            enrolled_courses=enrolled_courses,
-            recommended_courses=recommended_courses,
-            user_stats=user_stats,
-            progress_data=progress_data,
-            daily_labels=daily_labels,
-            daily_data=daily_data,
-            yearly_labels=yearly_labels,
-            yearly_completed=yearly_completed,
-            yearly_hours=yearly_hours
-        )
+        finally:
+            # Close cursor after all queries are done
+            cur.close()
     except Exception as e:
         print(f"Error in dashboard route: {e}")
         flash("❌ An error occurred while loading the dashboard", "danger")
@@ -979,13 +1020,28 @@ def update_last_active():
         try:
             connection = mysql.get_connection()
             if connection:
-                cur = connection.cursor()
-                cur.execute("UPDATE user_sessions SET last_active=%s WHERE session_token=%s",
-                            (datetime.now(timezone.utc), session['session_token']))
-                connection.commit()
-                cur.close()
+                try:
+                    cur = connection.cursor()
+                    cur.execute("UPDATE user_sessions SET last_active=%s WHERE session_token=%s",
+                                (datetime.now(timezone.utc), session['session_token']))
+                    connection.commit()
+                    cur.close()
+                except mysql_connector.Error as e:
+                    print(f"Error updating last active (MySQL error): {e}")
+                    # Try to reconnect
+                    try:
+                        connection.reconnect()
+                        cur = connection.cursor()
+                        cur.execute("UPDATE user_sessions SET last_active=%s WHERE session_token=%s",
+                                    (datetime.now(timezone.utc), session['session_token']))
+                        connection.commit()
+                        cur.close()
+                    except Exception as reconnect_error:
+                        print(f"Error reconnecting: {reconnect_error}")
+                except Exception as e:
+                    print(f"Error updating last active: {e}")
         except Exception as e:
-            print(f"Error updating last active: {e}")
+            print(f"Error getting connection: {e}")
 
 # Admin login route
 @app.route('/admin/login', methods=['GET', 'POST'])
@@ -1841,4 +1897,4 @@ def admin_refresh_dashboard():
 if __name__ == '__main__':
     print("🚀 Starting Flask app...")
     print(f"📋 Registered routes: {[rule.rule for rule in app.url_map.iter_rules()]}")
-    app.run(host="0.0.0.0", port=5000, debug=True) 
+    app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False, threaded=True) 

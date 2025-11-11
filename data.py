@@ -262,7 +262,7 @@ def get_modules_by_course(course_id, mysql):
             
         cur = connection.cursor(dictionary=True)
         cur.execute("""
-            SELECT id, title, description, video_url, duration, order_index 
+            SELECT id, title, description, video_url, thumbnail_url, duration, order_index 
             FROM course_modules 
             WHERE course_id = %s 
             ORDER BY order_index
@@ -270,7 +270,7 @@ def get_modules_by_course(course_id, mysql):
         modules = cur.fetchall()
         cur.close()
         return [{"id": m["id"], "name": m["title"], "description": m["description"], 
-                "video_url": m["video_url"], "duration": m["duration"], "status": "active"} for m in modules]
+                "video_url": m["video_url"], "thumbnail_url": m.get("thumbnail_url"), "duration": m["duration"], "status": "active"} for m in modules]
     except Exception as e:
         print("[get_modules_by_course] ERROR:", e)
         return []

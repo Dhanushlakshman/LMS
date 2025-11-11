@@ -36,11 +36,13 @@ This guide will help you set up Google OAuth for your Learning Management System
 4. Set the following:
    - Name: "Your LMS Web Client"
    - Authorized JavaScript origins:
-     - `http://localhost:5000` (for development)
+     - `http://localhost:5000` (for development - CURRENT PORT)
+     - `http://127.0.0.1:5000` (for development - alternative)
      - `https://yourdomain.com` (for production)
    - Authorized redirect URIs:
-     - `http://localhost:5000/google-login` (for development)
-     - `https://yourdomain.com/google-login` (for production)
+     - `http://localhost:5000` (for development - CURRENT PORT)
+     - `http://127.0.0.1:5000` (for development - alternative)
+     - `https://yourdomain.com` (for production)
 5. Click "Create"
 6. Copy the Client ID and Client Secret
 

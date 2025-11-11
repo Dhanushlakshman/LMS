@@ -141,7 +141,7 @@ function handleCredentialResponse(response) {
 // Initialize Google Sign-In for Sign Up
 window.onload = function () {
     google.accounts.id.initialize({
-        client_id: '183344713868-dibcqoh3k9j9kc7oti8ik9o6ln697odd.apps.googleusercontent.com', // Replace with your actual Google Client ID
+        client_id: '{{ config.GOOGLE_CLIENT_ID }}', // Get from Flask config
         callback: handleCredentialResponse
     });
     

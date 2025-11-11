@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS course_modules (
     title VARCHAR(200) NOT NULL,
     description TEXT,
     video_url VARCHAR(255),
+    thumbnail_url VARCHAR(255),
     duration VARCHAR(50),
     order_index INT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -148,32 +149,32 @@ INSERT INTO courses (title, description, instructor, duration, price, category, 
 ('Machine Learning Basics', 'Introduction to machine learning algorithms and applications. Learn supervised and unsupervised learning techniques.', 'Prof. David Kim', '12 weeks', 449.99, 'machine-learning', 'advanced');
 
 -- Insert sample modules for Python course
-INSERT INTO course_modules (course_id, title, description, video_url, duration, order_index) VALUES
-(1, 'Introduction to Python', 'Learn the basics of Python programming language', 'https://www.youtube.com/embed/kqtD5dpn9C8', '15:30', 1),
-(1, 'Variables and Data Types', 'Understanding variables, strings, numbers, and data types', 'https://www.youtube.com/embed/rfscVS0vtbw', '20:15', 2),
-(1, 'Control Structures', 'Learn about loops, conditionals, and program flow', 'https://www.youtube.com/embed/YYXdXT2l-Gg', '25:45', 3),
-(1, 'Functions and Modules', 'Creating reusable code with functions and modules', 'https://www.youtube.com/embed/9Os0o3wzS_I', '30:20', 4);
+INSERT INTO course_modules (course_id, title, description, video_url, thumbnail_url, duration, order_index) VALUES
+(1, 'Introduction to Python', 'Learn the basics of Python programming language', 'https://www.youtube.com/embed/kqtD5dpn9C8', NULL, '15:30', 1),
+(1, 'Variables and Data Types', 'Understanding variables, strings, numbers, and data types', 'https://www.youtube.com/embed/rfscVS0vtbw', NULL, '20:15', 2),
+(1, 'Control Structures', 'Learn about loops, conditionals, and program flow', 'https://www.youtube.com/embed/YYXdXT2l-Gg', NULL, '25:45', 3),
+(1, 'Functions and Modules', 'Creating reusable code with functions and modules', 'https://www.youtube.com/embed/9Os0o3wzS_I', NULL, '30:20', 4);
 
 -- Insert sample modules for Web Development course
-INSERT INTO course_modules (course_id, title, description, video_url, duration, order_index) VALUES
-(2, 'Flask Introduction', 'Introduction to Flask web framework', 'https://www.youtube.com/embed/mvZHDpCHphk', '18:30', 1),
-(2, 'Routing and Views', 'Learn about Flask routing and view functions', 'https://www.youtube.com/embed/3XaXKiXtNjw', '22:15', 2),
-(2, 'Templates and Jinja2', 'Working with HTML templates and Jinja2 templating engine', 'https://www.youtube.com/embed/3XaXKiXtNjw', '28:45', 3),
-(2, 'Forms and User Input', 'Handling forms and user input in Flask applications', 'https://www.youtube.com/embed/3XaXKiXtNjw', '35:20', 4);
+INSERT INTO course_modules (course_id, title, description, video_url, thumbnail_url, duration, order_index) VALUES
+(2, 'Flask Introduction', 'Introduction to Flask web framework', 'https://www.youtube.com/embed/mvZHDpCHphk', NULL, '18:30', 1),
+(2, 'Routing and Views', 'Learn about Flask routing and view functions', 'https://www.youtube.com/embed/3XaXKiXtNjw', NULL, '22:15', 2),
+(2, 'Templates and Jinja2', 'Working with HTML templates and Jinja2 templating engine', 'https://www.youtube.com/embed/3XaXKiXtNjw', NULL, '28:45', 3),
+(2, 'Forms and User Input', 'Handling forms and user input in Flask applications', 'https://www.youtube.com/embed/3XaXKiXtNjw', NULL, '35:20', 4);
 
 -- Insert sample modules for Data Science course
-INSERT INTO course_modules (course_id, title, description, video_url, duration, order_index) VALUES
-(3, 'Introduction to Data Science', 'Overview of data science and its applications', 'https://www.youtube.com/embed/ua-CiDNNj30', '20:30', 1),
-(3, 'Pandas Basics', 'Working with pandas for data manipulation', 'https://www.youtube.com/embed/dcqPhpY7tWk', '25:15', 2),
-(3, 'Data Visualization', 'Creating charts and graphs with matplotlib and seaborn', 'https://www.youtube.com/embed/ua-CiDNNj30', '30:45', 3),
-(3, 'Statistical Analysis', 'Basic statistical analysis and hypothesis testing', 'https://www.youtube.com/embed/dcqPhpY7tWk', '40:20', 4);
+INSERT INTO course_modules (course_id, title, description, video_url, thumbnail_url, duration, order_index) VALUES
+(3, 'Introduction to Data Science', 'Overview of data science and its applications', 'https://www.youtube.com/embed/ua-CiDNNj30', NULL, '20:30', 1),
+(3, 'Pandas Basics', 'Working with pandas for data manipulation', 'https://www.youtube.com/embed/dcqPhpY7tWk', NULL, '25:15', 2),
+(3, 'Data Visualization', 'Creating charts and graphs with matplotlib and seaborn', 'https://www.youtube.com/embed/ua-CiDNNj30', NULL, '30:45', 3),
+(3, 'Statistical Analysis', 'Basic statistical analysis and hypothesis testing', 'https://www.youtube.com/embed/dcqPhpY7tWk', NULL, '40:20', 4);
 
 -- Insert sample modules for Machine Learning course
-INSERT INTO course_modules (course_id, title, description, video_url, duration, order_index) VALUES
-(4, 'Introduction to Machine Learning', 'Overview of machine learning concepts and types', 'https://www.youtube.com/embed/KNAWp2S3w94', '25:30', 1),
-(4, 'Supervised Learning', 'Understanding supervised learning algorithms', 'https://www.youtube.com/embed/KNAWp2S3w94', '30:15', 2),
-(4, 'Unsupervised Learning', 'Exploring unsupervised learning techniques', 'https://www.youtube.com/embed/KNAWp2S3w94', '35:45', 3),
-(4, 'Model Evaluation', 'Evaluating and improving machine learning models', 'https://www.youtube.com/embed/KNAWp2S3w94', '45:20', 4);
+INSERT INTO course_modules (course_id, title, description, video_url, thumbnail_url, duration, order_index) VALUES
+(4, 'Introduction to Machine Learning', 'Overview of machine learning concepts and types', 'https://www.youtube.com/embed/KNAWp2S3w94', NULL, '25:30', 1),
+(4, 'Supervised Learning', 'Understanding supervised learning algorithms', 'https://www.youtube.com/embed/KNAWp2S3w94', NULL, '30:15', 2),
+(4, 'Unsupervised Learning', 'Exploring unsupervised learning techniques', 'https://www.youtube.com/embed/KNAWp2S3w94', NULL, '35:45', 3),
+(4, 'Model Evaluation', 'Evaluating and improving machine learning models', 'https://www.youtube.com/embed/KNAWp2S3w94', NULL, '45:20', 4);
 
 -- =========================
 -- INDEXES FOR PERFORMANCE
